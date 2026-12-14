@@ -24,12 +24,13 @@ button.p{background:var(--navy);color:#fff}button:focus-visible,input:focus-visi
 .idt{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-top:8px}.idt span{color:#51606f}
 .jalan{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jl{border:1px solid var(--line);border-left:4px solid var(--teal);padding:6px 9px;border-radius:3px}
 .jl em{font-style:normal;font-size:12px;color:#51606f;display:block}.jl b{font-size:15px;color:var(--navy)}
-.rad{display:grid;grid-template-columns:340px 1fr;gap:10px;align-items:center}
+.rad{display:grid;grid-template-columns:360px 1fr;gap:10px;align-items:center}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:4px 7px;text-align:left}th{background:var(--soft);color:var(--navy)}
 .pita{border:2px solid var(--gold);border-radius:4px;padding:8px 10px;margin-bottom:8px;background:#FCF6E5}.pita b{font-size:17px;color:var(--navy)}
 .st{font-weight:600}.st.K{color:#1f7a4d}.st.B{color:#a87410}.st.P{color:#b24a2a}
 .box{border:1px solid var(--line);padding:6px 9px;border-radius:3px;margin-bottom:5px}
 .ttd{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px;text-align:center}.ttd div{height:78px}
+.sub{font-size:13px;color:#51606f;margin-top:10px}.af{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.afi{border:1px solid var(--line);padding:5px 9px;border-radius:3px}.afh{display:flex;justify-content:space-between}.bar{height:7px;background:var(--soft);border-radius:4px;margin:4px 0}.bar i{display:block;height:100%;background:var(--teal);border-radius:4px}.afi small{color:#51606f}
 .kosong{padding:40px;text-align:center;color:#51606f}
 @media(max-width:900px){.main{grid-template-columns:1fr}.side{max-height:none}}
 #wm{display:none}
@@ -61,11 +62,11 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);pad
 <div class="paper" id="paper"></div>
 </div>
 <script>
-const D=[["d_kalkulasi","Kelancaran Kalkulasi"],["d_konsep","Pemahaman Konsep"],["d_nalar","Penalaran & Komunikasi"],["d_masalah","Pemecahan Masalah"],["d_karakter","Konsistensi & Karakter"]];
-const B=[["b_bilangan","Bilangan"],["b_aljabar","Aljabar"],["b_ukur","Pengukuran"],["b_geometri","Geometri"],["b_data","Analisis Data & Peluang"]];
+const D=[["d_kalkulasi","Kelancaran Kalkulasi"],["d_konsep","Pemahaman Konsep"],["d_nalar","Penalaran & Komunikasi"],["d_masalah","Pemecahan Masalah"]];
+const AF=[["a_hadir","Kehadiran (%)"],["a_disiplin","Disiplin"],["a_partisipasi","Partisipasi"],["a_inisiatif","Inisiatif"]];
 const T=[["nama","Nama siswa"],["kelompok","Kelompok (Shaghir/Awsath/Kabir)"],["tutor","Tutor"],["konsep_awal","Konsep: titik mulai"],["konsep_kini","Konsep: sekarang"],["kalk_awal","Kalkulasi: titik mulai"],["kalk_kini","Kalkulasi: sekarang"]];
 const TX=[["kekuatan1","Kekuatan 1"],["kekuatan2","Kekuatan 2"],["fokus","Fokus semester depan"]];
-const COLS=[...T.map(x=>x[0]),...D.map(x=>x[0]),...B.map(x=>x[0]),...TX.map(x=>x[0])];
+const COLS=[...T.map(x=>x[0]),...D.map(x=>x[0]),...AF.map(x=>x[0]),...TX.map(x=>x[0])];
 let S={list:[],sel:0};
 try{const r=localStorage.getItem("lap_is");if(r)S=JSON.parse(r)}catch(e){}
 const cfg=["c_sem","c_thn","c_tgl"];
@@ -73,7 +74,7 @@ try{const c=JSON.parse(localStorage.getItem("lap_is_cfg")||"{}");cfg.forEach(k=>
 cfg.forEach(k=>document.getElementById(k).addEventListener("input",()=>{try{localStorage.setItem("lap_is_cfg",JSON.stringify(Object.fromEntries(cfg.map(i=>[i,document.getElementById(i).value]))))}catch(e){}sheets()}));
 const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const save=()=>{try{localStorage.setItem("lap_is",JSON.stringify(S))}catch(e){}};
-function baru(){const o={};COLS.forEach(k=>o[k]="");B.forEach(b=>o[b[0]]="B");return o}
+function baru(){const o={};COLS.forEach(k=>o[k]="");return o}
 function tambah(){S.list.push(baru());S.sel=S.list.length-1;save();all()}
 function hapus(){if(!S.list.length)return;if(!confirm("Hapus data siswa ini?"))return;S.list.splice(S.sel,1);S.sel=Math.max(0,S.sel-1);save();all()}
 function pilih(i){S.sel=i;save();all()}
@@ -81,30 +82,30 @@ function renderList(){document.getElementById("list").innerHTML=S.list.map((s,i)
 function renderForm(){const s=S.list[S.sel],f=document.getElementById("form");if(!s){f.innerHTML="";return}
 const inp=(k,l,t)=>`<div><label>${l}</label><input data-k="${k}" ${t||""} value="${E(s[k])}"></div>`;
 f.innerHTML=`<h3>Identitas dan marhalah</h3><div class="g2">${T.map(x=>inp(x[0],x[1])).join("")}</div>
-<h3>Lima domain (skor 0–100)</h3><div class="g2">${D.map(x=>inp(x[0],x[1],'type="number" min="0" max="100"')).join("")}</div>
-<h3>Capaian per bidang materi</h3><div class="g2">${B.map(x=>`<div><label>${x[1]}</label><select data-k="${x[0]}">${[["K","Kokoh"],["B","Berkembang"],["P","Perlu penguatan"]].map(o=>`<option value="${o[0]}" ${s[x[0]]==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>`).join("")}</div>
+<h3>Aspek akademik: empat domain (skor 0–100)</h3><div class="g2">${D.map(x=>inp(x[0],x[1],'type="number" min="0" max="100"')).join("")}</div>
+<h3>Aspek afektif (skor 0–100)</h3><div class="g2">${AF.map(x=>inp(x[0],x[1],'type="number" min="0" max="100"')).join("")}</div>
 <h3>Catatan tutor</h3>${TX.map(x=>`<label>${x[1]}</label><textarea rows="2" data-k="${x[0]}">${E(s[x[0]])}</textarea>`).join("")}`;
 f.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{S.list[S.sel][el.dataset.k]=el.value;save();sheets();if(el.dataset.k=="nama")renderList()}))}
-function radar(s){const c=130,r=95,n=5,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+Math.cos(a)*r*v,c+Math.sin(a)*r*v]};
+function pred(x){const v=parseFloat(x);return isNaN(v)?"Belum dinilai":v>=85?"Sangat Baik":v>=70?"Baik":v>=55?"Cukup":"Berkembang"}
+function radar(s){const c=130,r=95,n=D.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+Math.cos(a)*r*v,c+Math.sin(a)*r*v]};
 let g="";[.2,.4,.6,.8,1].forEach(v=>g+=`<polygon points="${D.map((_,i)=>pt(i,v).join(",")).join(" ")}" fill="none" stroke="#C8CED6"/>`);
 D.forEach((_,i)=>g+=`<line x1="${c}" y1="${c}" x2="${pt(i,1)[0]}" y2="${pt(i,1)[1]}" stroke="#C8CED6"/>`);
 const v=D.map(d=>Math.max(0,Math.min(100,parseFloat(s[d[0]])||0))/100);
 g+=`<polygon points="${v.map((x,i)=>pt(i,x).join(",")).join(" ")}" fill="#007A7A66" stroke="#007A7A" stroke-width="2"/>`;
 v.forEach((x,i)=>g+=`<circle cx="${pt(i,x)[0]}" cy="${pt(i,x)[1]}" r="3" fill="#0F2A4E"/>`);
-const L=["Kalkulasi","Konsep","Penalaran","Pemecahan Masalah","Karakter"];
+const L=["Kalkulasi","Konsep","Penalaran","Pemecahan Masalah"];
 L.forEach((l,i)=>{const[x,y]=pt(i,1.17);g+=`<text x="${x}" y="${y+4}" font-size="10.5" text-anchor="${Math.abs(x-c)<8?"middle":x>c?"start":"end"}" fill="#0F2A4E">${l}</text>`});
-return`<svg viewBox="-50 0 360 250" width="340" height="237" style="overflow:visible">${g}</svg>`}
-function sheet(s,i){const st={K:"Kokoh",B:"Berkembang",P:"Perlu penguatan"};
-const cf=id=>E(document.getElementById(id).value);
+return`<svg viewBox="-90 0 440 262" width="360" height="214" style="overflow:visible">${g}</svg>`}
+function sheet(s,i){const cf=id=>E(document.getElementById(id).value);
 return`<section class="sheet ${i==S.sel?"act":""}">
 <div class="kop"><div class="br"><img class="logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi6DOIPPrx0xZNCHunQq0u3JckHkKoZ9zvvYa97utTlK6K2lxEs4g3B-AA3su9rqunOJX2AZuUmTKN7FE5OLFb928IuVS8v9mArViUfNmYPdjcf8tca0yPkXAtlZL_pXzWc3qWeHJsf1xaBABJk4Z8Mz626t16RQB8_ykpoHTdrWayr76biVUw3pZSr26Db/s4644/LOGO%20BIS.png" alt="Logo Bimbel Insan Sejahtera" onerror="this.style.display='none'"><div><b>Bimbel Insan Sejahtera</b><br><span class="tg">Sistem Belajar Berbasis Penguasaan</span><br><small>Laporan Perkembangan Belajar Matematika</small></div></div><div style="text-align:right"><small>Semester ${cf("c_sem")}<br>Tahun ajaran ${cf("c_thn")}</small></div></div>
 <div class="idt"><div><span>Nama:</span> <b>${E(s.nama)}</b></div><div><span>Kelompok:</span> ${E(s.kelompok)}</div><div><span>Tutor:</span> ${E(s.tutor)}</div></div>
 <h2>Perjalanan semester ini</h2>
 <div class="jalan"><div class="jl"><em>Jalur Konsep</em><b>${E(s.konsep_awal||"–")} → ${E(s.konsep_kini||"–")}</b></div><div class="jl"><em>Jalur Kalkulasi</em><b>${E(s.kalk_awal||"–")} → ${E(s.kalk_kini||"–")}</b></div></div>
-<h2>Profil lima domain</h2>
+<h2>A. Aspek Akademik</h2>
 <div class="rad">${radar(s)}<div><table>${D.map(d=>`<tr><td>${d[1]}</td><td style="width:50px;text-align:right">${E(s[d[0]]||"–")}</td></tr>`).join("")}</table></div></div>
-<h2>Capaian per bidang materi</h2>
-<table><tr><th>Bidang</th><th style="width:140px">Capaian</th></tr>${B.map(b=>`<tr><td>${b[1]}</td><td class="st ${s[b[0]]}">${st[s[b[0]]]||"–"}</td></tr>`).join("")}</table>
+<h2>B. Aspek Afektif</h2>
+<div class="af">${AF.map(a=>{const v=Math.max(0,Math.min(100,parseFloat(s[a[0]])||0));return`<div class="afi"><div class="afh"><span>${a[1]}</span><b>${s[a[0]]===""?"–":v}</b></div><div class="bar"><i style="width:${v}%"></i></div><small>${pred(s[a[0]])}</small></div>`}).join("")}</div>
 <h2>Catatan tutor</h2>
 <div class="box"><b>Kekuatan Ananda:</b><br>1. ${E(s.kekuatan1)||"–"}<br>2. ${E(s.kekuatan2)||"–"}</div>
 <div class="box"><b>Fokus semester depan:</b> ${E(s.fokus)||"–"}</div>
@@ -117,14 +118,14 @@ window.addEventListener("afterprint",()=>document.body.classList.remove("all"));
 function unduh(nama,teks){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+teks],{type:"text/csv;charset=utf-8"}));a.download=nama;a.click()}
 const q=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
 function ekspor(){unduh("laporan_semester.csv",[COLS.join(","),...S.list.map(s=>COLS.map(k=>q(s[k]??"")).join(","))].join("\n"))}
-function templat(){const c={nama:"Contoh Siswa",kelompok:"Kabir",tutor:"Ustadz A",konsep_awal:"TAMHID-2",konsep_kini:"TAMHID-3",kalk_awal:"K-7",kalk_kini:"K-9",tam:"88",tpt:"36",d_kalkulasi:"70",d_konsep:"85",d_nalar:"60",d_masalah:"65",d_karakter:"90",b_bilangan:"K",b_aljabar:"B",b_ukur:"K",b_geometri:"B",b_data:"P",kekuatan1:"Konsep pecahan kuat",kekuatan2:"Rajin menyelesaikan PR",fokus:"Operasi bilangan negatif"};
+function templat(){const c={nama:"Contoh Siswa",kelompok:"Kabir",tutor:"Ustadz A",konsep_awal:"TAMHID-2",konsep_kini:"TAMHID-3",kalk_awal:"K-7",kalk_kini:"K-9",d_kalkulasi:"70",d_konsep:"85",d_nalar:"60",d_masalah:"65",a_hadir:"95",a_disiplin:"88",a_partisipasi:"80",a_inisiatif:"72",kekuatan1:"Konsep pecahan kuat",kekuatan2:"Rajin menyelesaikan PR",fokus:"Operasi bilangan negatif"};
 unduh("templat_laporan.csv",COLS.join(",")+"\n"+COLS.map(k=>q(c[k])).join(","))}
 function parse(t){const R=[];let r=[],f="",iq=false;t=t.replace(/^\ufeff/,"");for(let i=0;i<t.length;i++){const ch=t[i];
 if(iq){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else iq=false}else f+=ch}
 else if(ch=='"')iq=true;else if(ch==","){r.push(f);f=""}else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&t[i+1]=="\n")i++;r.push(f);f="";R.push(r);r=[]}else f+=ch}
 if(f||r.length){r.push(f);R.push(r)}return R.filter(x=>x.some(v=>v.trim()))}
 function impor(el){const fl=el.files[0];if(!fl)return;fl.text().then(t=>{const R=parse(t);if(R.length<2)return alert("File CSV kosong atau tidak sesuai templat.");
-const h=R[0].map(x=>x.trim().toLowerCase()),n=R.slice(1).map(r=>{const o=baru();h.forEach((k,i)=>{if(COLS.includes(k))o[k]=(r[i]??"").trim()});if(!["K","B","P"].includes(o.b_bilangan))B.forEach(b=>{if(!["K","B","P"].includes(o[b[0]]))o[b[0]]="B"});return o});
+const h=R[0].map(x=>x.trim().toLowerCase()),n=R.slice(1).map(r=>{const o=baru();h.forEach((k,i)=>{if(COLS.includes(k))o[k]=(r[i]??"").trim()});return o});
 if(!confirm(`Tambahkan ${n.length} siswa dari file ini?`))return;S.list.push(...n);S.sel=S.list.length-n.length;save();all()}).finally(()=>el.value="")}
 if(!S.list.length)S.list.push(baru());S.sel=Math.min(S.sel,S.list.length-1);all();
 </script></body></html>
