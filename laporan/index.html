@@ -31,6 +31,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);pad
 .box{border:1px solid var(--line);padding:6px 9px;border-radius:3px;margin-bottom:5px}
 .ttd{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px;text-align:center}.ttd div{height:78px}
 .sub{font-size:13px;color:#51606f;margin-top:10px}.af{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.afi{border:1px solid var(--line);padding:5px 9px;border-radius:3px}.afh{display:flex;justify-content:space-between}.bar{height:7px;background:var(--soft);border-radius:4px;margin:4px 0}.bar i{display:block;height:100%;background:var(--teal);border-radius:4px}.afi small{color:#51606f}
+.sig{height:56px;max-width:170px;object-fit:contain;display:block;margin:2px auto}
 .kosong{padding:40px;text-align:center;color:#51606f}
 @media(max-width:900px){.main{grid-template-columns:1fr}.side{max-height:none}}
 #wm{display:none}
@@ -69,6 +70,8 @@ const TX=[["kekuatan1","Kekuatan 1"],["kekuatan2","Kekuatan 2"],["fokus","Fokus 
 const COLS=[...T.map(x=>x[0]),...D.map(x=>x[0]),...AF.map(x=>x[0]),...TX.map(x=>x[0])];
 let S={list:[],sel:0};
 try{const r=localStorage.getItem("lap_is");if(r)S=JSON.parse(r)}catch(e){}
+S.sig=S.sig||{};
+const tk=t=>(t||"").trim().toLowerCase();
 const cfg=["c_sem","c_thn","c_tgl"];
 try{const c=JSON.parse(localStorage.getItem("lap_is_cfg")||"{}");cfg.forEach(k=>{if(c[k])document.getElementById(k).value=c[k]})}catch(e){}
 cfg.forEach(k=>document.getElementById(k).addEventListener("input",()=>{try{localStorage.setItem("lap_is_cfg",JSON.stringify(Object.fromEntries(cfg.map(i=>[i,document.getElementById(i).value]))))}catch(e){}sheets()}));
@@ -84,8 +87,17 @@ const inp=(k,l,t)=>`<div><label>${l}</label><input data-k="${k}" ${t||""} value=
 f.innerHTML=`<h3>Identitas dan marhalah</h3><div class="g2">${T.map(x=>inp(x[0],x[1])).join("")}</div>
 <h3>Aspek akademik: empat domain (skor 0–100)</h3><div class="g2">${D.map(x=>inp(x[0],x[1],'type="number" min="0" max="100"')).join("")}</div>
 <h3>Aspek afektif (skor 0–100)</h3><div class="g2">${AF.map(x=>inp(x[0],x[1],'type="number" min="0" max="100"')).join("")}</div>
+<h3>Tanda tangan tutor</h3><div id="sigbox"></div><input type="file" id="fsig" accept="image/*" hidden onchange="unggahSig(this)">
 <h3>Catatan tutor</h3>${TX.map(x=>`<label>${x[1]}</label><textarea rows="2" data-k="${x[0]}">${E(s[x[0]])}</textarea>`).join("")}`;
-f.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{S.list[S.sel][el.dataset.k]=el.value;save();sheets();if(el.dataset.k=="nama")renderList()}))}
+f.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{S.list[S.sel][el.dataset.k]=el.value;save();sheets();if(el.dataset.k=="nama")renderList();if(el.dataset.k=="tutor")sigBox()}));sigBox()}
+function sigBox(){const s=S.list[S.sel],el=document.getElementById("sigbox");if(!s||!el)return;const k=tk(s.tutor);
+if(!k){el.innerHTML="<small>Isi nama tutor terlebih dahulu.</small>";return}
+const g=S.sig[k];
+el.innerHTML=(g?`<img src="${g}" alt="Tanda tangan" style="height:50px;max-width:100%;border:1px dashed var(--line);display:block;margin-bottom:5px;background:#fff">`:"<small>Belum ada tanda tangan untuk tutor ini.</small>")+`<div style="display:flex;gap:6px;margin:5px 0"><button onclick="document.getElementById('fsig').click()">Unggah gambar</button>${g?'<button onclick="hapusSig()">Hapus</button>':""}</div><small style="color:#51606f">Berlaku untuk semua siswa dengan nama tutor yang sama.</small>`}
+function unggahSig(el){const f=el.files[0],s=S.list[S.sel];if(!f||!s)return;const k=tk(s.tutor);if(!k)return;
+const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,400/im.width,200/im.height),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+S.sig[k]=c.toDataURL("image/png");save();sigBox();sheets()};im.onerror=()=>alert("File bukan gambar yang valid.");im.src=rd.result};rd.readAsDataURL(f);el.value=""}
+function hapusSig(){const s=S.list[S.sel];if(!s)return;delete S.sig[tk(s.tutor)];save();sigBox();sheets()}
 function pred(x){const v=parseFloat(x);return isNaN(v)?"Belum dinilai":v>=85?"Sangat Baik":v>=70?"Baik":v>=55?"Cukup":"Berkembang"}
 function radar(s){const c=130,r=95,n=D.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+Math.cos(a)*r*v,c+Math.sin(a)*r*v]};
 let g="";[.2,.4,.6,.8,1].forEach(v=>g+=`<polygon points="${D.map((_,i)=>pt(i,v).join(",")).join(" ")}" fill="none" stroke="#C8CED6"/>`);
@@ -109,7 +121,7 @@ return`<section class="sheet ${i==S.sel?"act":""}">
 <h2>Catatan tutor</h2>
 <div class="box"><b>Kekuatan Ananda:</b><br>1. ${E(s.kekuatan1)||"–"}<br>2. ${E(s.kekuatan2)||"–"}</div>
 <div class="box"><b>Fokus semester depan:</b> ${E(s.fokus)||"–"}</div>
-<div class="ttd"><div>Orang tua / wali<br><br><br><br>(................................)</div><div>${cf("c_tgl")||"Tanggal: ................"}<br>Tutor<br><br><br>( ${E(s.tutor)||"................................"} )</div></div>
+<div class="ttd"><div>Orang tua / wali<br><br><br><br>(................................)</div><div>${cf("c_tgl")||"Tanggal: ................"}<br>Tutor<br>${S.sig[tk(s.tutor)]?`<img class="sig" src="${S.sig[tk(s.tutor)]}" alt="">`:"<br><br><br>"}( ${E(s.tutor)||"................................"} )</div></div>
 </section>`}
 function sheets(){document.getElementById("paper").innerHTML=S.list.map(sheet).join("")||'<div class="kosong">Tambahkan siswa untuk melihat pratinjau laporan.</div>'}
 function all(){renderList();renderForm();sheets()}
